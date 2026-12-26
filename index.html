@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Katriz Trinidad</title>
+<meta name="claude:search" content="Artist website for singer Katriz Trinidad ahead of a debut album. Full-screen portraits stand inside cold, pearly, shimmering mist that parts around the pointer, and dissolve into one another as visitors scroll through songs, a short biography and a mailing list; in one scene the singer turns to clear glass over a still sea, with giant eyes in the sky. A separate view holds an inquiries form. Quiet, icy, ethereal musician landing page in pale green, white and near black.">
+<meta name="description" content="Katriz Trinidad. Debut album, coming soon.">
+<meta name="theme-color" content="#0a1210">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&family=Outfit:wght@300;400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#music">Skip to music</a>
+<canvas id="mist" role="img" aria-label="Portraits of Katriz in a black feathered jacket, pale hair and silver eye makeup, dissolving into one another through mist"></canvas>
+<header><a class="home" href="#top">Katriz Trinidad</a><nav aria-label="Main"><a href="#music">Music</a><a href="#story">About</a><a href="#list">Mailing list</a><a href="#inquiries">Inquiries</a></nav></header>
+<main>
+<section id="top" class="room"><div class="words">
+ <h1>Katriz <span>Trinidad</span></h1>
+ <p>Debut album, coming soon</p>
+</div></section>
+<section id="album" class="room left"><div class="pin"><div class="words">
+ <h2>The debut album</h2>
+ <p>Coming soon. The mailing list hears first.</p>
+ <a class="go" href="#list">Join the list</a>
+</div></div></section>
+<section id="music" class="room right"><div class="words">
+ <h2>Music</h2>
+ <ul>
+   <li><a href="https://open.spotify.com/track/0PaIFbQ6KB3wQdyDLzZ3ug"><h3>Bleached Brows</h3><span>2024</span></a></li>
+   <li><a href="https://open.spotify.com/track/0EyZsdJH6fGTFMVE8VRclM"><h3>Next Lifetime</h3><span>2024</span></a></li>
+   <li><a href="https://open.spotify.com/track/2a6qce7ZS7nyj50OpIELN5"><h3>Feels Like a Dream</h3><span>2021</span></a></li>
+   <li><a href="https://open.spotify.com/track/3A1izqBICDO7Njai9T4ygW"><h3>Can’t Read Your Mind</h3><p>with Bryant Jordan</p><span>2022</span></a></li>
+   <li><a href="https://open.spotify.com/track/5oh1k5atMWgNPuWDYu0LUX"><h3>Whatever You Need</h3><p>with Dane Amar and Sun Yehoshua</p><span>2025</span></a></li>
+   <li><a href="https://open.spotify.com/track/5W6z5tFaNXi5aWMjIOdGHw"><h3>Goodboy</h3><p>with Ash the Author and JR Jarris</p><span>2025</span></a></li>
+  </ul>
+ <a class="go" href="https://www.youtube.com/watch?v=JrTvhQwKVvc">Watch the Bleached Brows video</a>
+</div></section>
+<section id="story" class="room right"><div class="pin"><div class="words">
+ <blockquote><p>“I now choose to surrender to the music more than ever.”</p></blockquote>
+ <p>Katriz has been singing since she was five. She joined Team Pharrell on The&nbsp;Voice, then went on to perform at NFL, NBA and MLB games. Now the San Diego singer and songwriter is making her debut album.</p>
+ <a class="go" href="https://centralcoastvoyager.com/interview/rising-stars-meet-katriz-trinidad-of-central-coast-california/">Read the interview</a>
+</div></div></section>
+<section id="about" class="room"><div class="pin"><div class="words">
+ <p class="big">At fifteen, she turned three chairs on The&nbsp;Voice. <br>She has not stopped singing&nbsp;since.</p>
+</div></div></section>
+<section id="list" class="room left"><div class="words">
+ <h2>Hear it first</h2>
+ <p>Be the first to know when it arrives.</p>
+ <form id="join"><input id="email" type="email" required autocomplete="email" placeholder="Your email" aria-label="Your email"><button class="go">Join the list</button></form>
+ <p id="said" role="status"></p>
+</div></section>
+</main>
+<section id="inquiries" class="right"><div class="words">
+ <h2>Inquiries</h2>
+ <p>For bookings, press and collaborations.</p>
+ <form id="inquire">
+  <label for="who">Name</label><input id="who" required autocomplete="name">
+  <label for="reply">Email</label><input id="reply" type="email" required autocomplete="email">
+  <label for="note">Message</label><textarea id="note" rows="4" required></textarea>
+  <button class="go">Send inquiry</button>
+ </form>
+ <p id="sent" role="status"></p>
+</div></section>
+<footer><span>Katriz Trinidad</span><nav aria-label="Social"><a href="https://www.instagram.com/itskatriztrinidad">Instagram</a><a href="https://open.spotify.com/artist/1qu2xcQj03FbbWkwKhisTF">Spotify</a><a href="https://music.apple.com/us/artist/katriz-trinidad/1595624151">Apple Music</a><a href="https://www.youtube.com/@katriztrinidad">YouTube</a></nav></footer>
+<script src="mist.js"></script>
+<script src="main.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
