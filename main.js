@@ -2,6 +2,19 @@
 {
 const $ = id => document.getElementById(id), clamp = x => Math.min(1, Math.max(0, x)), M = window.MIST || { local: [] };
 const ask = $('inquiries'), rooms = [...document.querySelectorAll('main .room')], words = rooms.map(r => r.querySelector('.words'));
+/* her name arrives with her, out of the same mist, then floats and leans in the same space */
+const name = document.querySelector('h1'), line = document.querySelector('#top p'), nav = document.querySelector('header nav');
+M.frame = (a, x, y, t) => {
+  if (scrollY > innerHeight * 1.3 && a === 1) return;
+  const far = 1 - a, set = (e, o, dx, dy, k) => { e.style.opacity = o; e.style.filter = o < .99 ? `blur(${((1 - o) * 16).toFixed(1)}px)` : ''; e.style.transform = `translate3d(${dx.toFixed(2)}px,${dy.toFixed(2)}px,0) scale(${k.toFixed(4)})`; };
+  const u = innerWidth / 100, up = scrollY / innerHeight;
+  set(name, a, -x * u * 1.1 + Math.sin(t * .37) * u * .35, -y * u * .6 + Math.sin(t * .53) * u * .28 + far * 34, 1 + far * .09 + up * .10);
+  set(line, clamp(a * 1.5 - .5), -x * u * .6 + Math.sin(t * .37 - .5) * u * .2, -y * u * .35 + Math.sin(t * .53 - .6) * u * .2 + far * 20, 1);
+  name.style.setProperty('--mist', (100 - (t * 6 % 150)) + '%');
+  nav.style.opacity = a;
+};
+if (!document.documentElement.classList.contains('no-gl') && !matchMedia('(prefers-reduced-motion: reduce)').matches) M.frame(0, 0, 0, 20);
+
 const asking = () => location.hash === '#inquiries';
 const track = () => {
   if (asking()) {                                                          // the inquiries page: one still room, mist behind the form

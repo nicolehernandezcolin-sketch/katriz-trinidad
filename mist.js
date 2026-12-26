@@ -3,9 +3,7 @@
 const cv = document.getElementById('mist'), gl = cv.getContext('webgl', { antialias: false });
 const M = window.MIST = { s: 0, full: 0, pale: 0, local: [0, 0, 0, 0, 0, 0] };
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const arrived = () => document.documentElement.classList.add('in');       // she is here, so her name can surface
-const fail = () => { document.documentElement.classList.add('no-gl'); arrived(); };
-setTimeout(arrived, 5000);
+const fail = () => document.documentElement.classList.add('no-gl');
 if (!gl) return fail();
 /* at: the part of the photo to keep in view, wide then phone
    move: slide her aside on wide screens. side: thick mist for the words, -left +right
@@ -109,12 +107,12 @@ const U = {}; 'A B Am Bm trail E eye fa fb sa sb res lean t mixer arrive full br
 ['A', 'B', 'Am', 'Bm', 'trail', 'E'].forEach((k, i) => gl.uniform1i(U[k], i));
 gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
 const clampTex = () => { for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); };
-let first = false;
+let first = false; setTimeout(() => first = true, 5000);
 const tex = (src, rgb, done) => { const x = gl.createTexture(), im = new Image(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, x);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array(rgb));
   im.onload = () => { gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); clampTex(); done?.(); draw(0); };
   im.src = `img/${src}.jpg`; return x; };
-shots.forEach((o, i) => { o.img = tex(o.f, [190, 208, 202], i ? null : () => { first = true; arrived(); }); o.msk = tex(o.f + '-depth', [0, 0, 0]); });
+shots.forEach((o, i) => { o.img = tex(o.f, [190, 208, 202], i ? null : () => { first = true; }); o.msk = tex(o.f + '-depth', [0, 0, 0]); });
 
 const eyes = tex('eyes', [190, 208, 202]);
 
@@ -147,6 +145,7 @@ function draw(dt) {
   gl.uniform2f(U.res, cv.width, cv.height); gl.uniform2f(U.lean, lx, ly); gl.uniform1f(U.t, time); gl.uniform1f(U.mixer, S(0, 1, m)); gl.uniform1f(U.drift, drift);
   gl.uniform1f(U.arrive, S(.1, 3.6, seen)); gl.uniform1f(U.full, wide ? 0 : M.full); gl.uniform1f(U.brow, brow); gl.uniform1f(U.za, za); gl.uniform1f(U.zb, zb);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
+  M.frame?.(S(.1, 3.6, seen), lx, ly, still ? 0 : time);
 }
 M.draw = draw; M.settle = () => { seen = 9; draw(0); };
 let quality = 1.5, slow = 0, frames = 0;
