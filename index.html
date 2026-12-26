@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Katriz Trinidad</title>
-<meta name="claude:search" content="Artist website for singer Katriz Trinidad ahead of a debut album. Full-screen portraits stand inside cold, pearly, shimmering mist that parts around the pointer, and dissolve into one another as visitors scroll through songs, a short biography and a mailing list; in one scene the singer turns to clear glass over a still sea, with giant eyes in the sky. A separate view holds an inquiries form. Quiet, icy, ethereal musician landing page in pale green, white and near black.">
+<meta name="claude:search" content="Artist website for singer Katriz Trinidad ahead of a debut album. Full-screen portraits stand inside cold, pearly, shimmering mist that parts around the pointer, and dissolve into one another as visitors scroll through songs, a short biography and a mailing list; in one scene giant eyes hang faintly in the sky behind the singer. A separate view holds an inquiries form. Quiet, icy, ethereal musician landing page in pale green, white and near black.">
 <meta name="description" content="Katriz Trinidad. Debut album, coming soon.">
 <meta name="theme-color" content="#0a1210">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&family=Outfit:wght@300;400&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <a class="skip" href="#music">Skip to music</a>
@@ -64,8 +64,8 @@
  <p id="sent" role="status"></p>
 </div></section>
 <footer><span>Katriz Trinidad</span><nav aria-label="Social"><a href="https://www.instagram.com/itskatriztrinidad">Instagram</a><a href="https://open.spotify.com/artist/1qu2xcQj03FbbWkwKhisTF">Spotify</a><a href="https://music.apple.com/us/artist/katriz-trinidad/1595624151">Apple Music</a><a href="https://www.youtube.com/@katriztrinidad">YouTube</a></nav></footer>
-<script src="mist.js"></script>
-<script src="main.js"></script>
+<script src="mist.js?v=12"></script>
+<script src="main.js?v=12"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

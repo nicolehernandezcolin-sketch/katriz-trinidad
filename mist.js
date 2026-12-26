@@ -13,7 +13,7 @@ const shots = [
   { f: 'reach',   w: 1167, h: 953, at: [[.50, .42], [.70, .4]], move: .03,  side: -.72, foot: [0, .92],  low: 0 },
   { f: 'profile', w: 1167, h: 939, at: [[.50, .10], [.52, .3]], move: -.27, side: 1,    foot: [0, 0],    low: 0 },
   { f: 'turned',  w: 1161, h: 936, at: [[.50, .10], [.63, .3]], move: -.25, side: 1,    foot: [0, 0],    low: 1 },
-  { f: 'lowered', w: 1164, h: 945, glass: true, side: 0,        foot: [.55, .85], low: 0 },     // the glass room: her eyes in the sky, still water below
+  { f: 'lowered', w: 1164, h: 945, sky: true, side: 0,        foot: [.80, .90], low: 0 },     // her own eyes, faint in the sky behind her
   { f: 'corner',  w: 1161, h: 950, at: [[.50, .02], [.60, .3]], move: .12,  side: -1,   foot: [0, .97],  low: 0 }];
 const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
 const pr = gl.createProgram();
@@ -32,32 +32,17 @@ vec3 sky(vec2 p,float fr){
   vec3 k=texture2D(E,e).rgb; k=pow(k,vec3(.72)); float l=dot(k,vec3(.3,.6,.1)); k=mix(vec3(l),k,.55)*vec3(1.02,1.03,1.08);
   return mix(c,mix(c*(.42+k*.95),k,.35),s.x*s.y*.78);
 }
-const float hy=.575;
-vec3 view(vec2 p,float fr,float hand){                              // sky that melts into still water. no hard horizon
-  float d=max(0.,p.y-hy)/(1.-hy), far=1./(d+.30); vec2 g=vec2((p.x-.5)*res.x/res.y*far*1.3,far*3.);
-  float r=(n(g+vec2(t*.05,t*.16))-.5)*smoothstep(0.,.35,d); r+=hand*.10*sin(length(v)*60.-t*3.)*smoothstep(0.,.3,d);
-  vec3 c=p.y<hy?sky(p,fr):sky(vec2(p.x+r*.05,hy-(p.y-hy)*.95+r*.09),fr);
-  c*=mix(vec3(1.),vec3(.62,.74,.80),smoothstep(0.,.9,d));
-  float band=(p.y-hy)/.13; return mix(c,vec3(.93,.90,.92),exp(-band*band)*(.50+.25*fr));   // mist lying on the water
+// her, whole and untouched, in front of that sky. nothing passes through her or bends her
+vec4 skyroom(sampler2D I,sampler2D K,vec4 f,vec4 s,float z,vec2 w,float fr){
+  vec3 c=sky(v+w*.6,fr); c=mix(c,vec3(.80,.84,.88),smoothstep(.45,.85,v.y)*(.45+.35*fr));   // mist gathers low, behind her
+  vec2 q=(v+w*.25+lean*.014-(v-vec2(.5,.6))*.04*z)*f.xy+f.zw; float raw=texture2D(K,q).r, m=smoothstep(.55,.97,raw);
+  vec3 her=pow(texture2D(I,q).rgb,vec3(.86))*vec3(1.02,1.01,1.05);
+  c=mix(c,her,m); c=mix(c,DARK,s.y*smoothstep(.50,.95,v.y));
+  return vec4(c,clamp(raw*(1.-raw)*3.,0.,1.)*.6*(1.-s.y*smoothstep(.6,1.,v.y)));
 }
-vec4 glassroom(sampler2D I,sampler2D K,vec4 f,vec4 s,float z,vec2 w,float fr,float hand){
-  vec2 u=v+w*.6; vec3 c=view(vec2(u.x,v.y),fr,hand);
-  vec2 o=u+lean*.014-(v-vec2(.5,.6))*.04*z, q=o*f.xy+f.zw; float raw=texture2D(K,q).r, m=smoothstep(.42,.92,raw);
-  // her jacket is clear glass: the sea and sky show through it, bent. face and hair stay as photographed
-  vec2 g2=vec2(0.); for(int i=0;i<8;i++){ float a=float(i)*.7854; vec2 k=vec2(cos(a),sin(a)); g2+=k*texture2D(K,q+k*vec2(1.,1.22)*.022).r; } g2*=.25;
-  vec3 her=texture2D(I,q).rgb; float l=dot(her,vec3(.3,.6,.1)), solid=1.-smoothstep(.90,2.05,length((q-vec2(.582,.205))/vec2(.118,.160))+(n(q*vec2(26.,14.))-.5)*.35);   // everything above the collar is simply her
-  vec2 bent=u-g2*vec2(.05,.06); vec3 thru=view(bent,fr,hand);
-  float up=smoothstep(.95,.30,q.y);                                // more of the real jacket near her shoulders, clearer lower down
-  vec3 glass=mix(thru*vec3(.84,.90,.95),min(her,vec3(.26))+vec3(.05,.07,.09),.34+.30*up);
-  float rimg=clamp(length(g2)*1.3,0.,1.); glass+=smoothstep(.05,.30,l)*vec3(.17,.19,.22)*(1.-rimg); glass+=vec3(.84,.90,1.)*rimg*rimg*.26;
-  her=pow(her,vec3(.80))*vec3(1.03,1.02,1.08); her=mix(thru,her,.95);
-  c=mix(c,mix(glass,her,solid),m);
-  c=mix(c,DARK,s.y*smoothstep(.55,1.,v.y));
-  return vec4(c,clamp(raw*(1.-raw)*3.,0.,1.)*.8*(1.-s.y*smoothstep(.6,1.,v.y)));
-}
-// s: side, foot, low, glass
+// s: side, foot, low, sky
 vec4 room(sampler2D I,sampler2D K,vec4 f,vec4 s,float z,vec2 w,float back,float fr,float hand){
-  if(s.w>.5) return glassroom(I,K,f,s,z,w,fr,hand);
+  if(s.w>.5) return skyroom(I,K,f,s,z,w,fr);
   vec2 u=v+w; float m=texture2D(K,u*f.xy+f.zw).r;
   vec2 near=lean*.020+(v-vec2(.5,.45))*-.05*z;                    // she moves more than the wall behind her
   u+=near*m-lean*.006*(1.-m); vec2 q=u*f.xy+f.zw; m=texture2D(K,q).r;
@@ -128,7 +113,7 @@ for (const n of ['touchend', 'pointerleave']) document.addEventListener(n, () =>
 
 const S = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 let W = 1, H = 1, time = 20, seen = still ? 9 : 0, s = 0, lx = 0, ly = 0, brow = -.3, drift = 0;
-const fit = (o, z) => { if (o.glass) { const tallScreen = W / H < .9, sy = 1 / ((tallScreen ? .78 : 1.2) * z), sx = sy * W / (o.w / o.h * H); return [sx, sy, .575 - .5 * sx, .07 - (tallScreen ? .33 : .06) * sy]; }   // she stands free of the photo's edges
+const fit = (o, z) => { if (o.sky) { const tallScreen = W / H < .9, sy = 1 / ((tallScreen ? .78 : 1.2) * z), sx = sy * W / (o.w / o.h * H); return [sx, sy, .575 - .5 * sx, .07 - (tallScreen ? .33 : .06) * sy]; }   // she stands free of the photo's edges
   const wide = W / H >= .9, [x, y] = o.at[wide ? 0 : 1], r = (W / H) / (o.w / o.h), sx = (r > 1 ? 1 : r) / z, sy = (r > 1 ? 1 / r : 1) / z;
   return [sx, sy, wide ? (1 - sx) * .5 - o.move : Math.min(1 - sx, Math.max(0, x - sx / 2)), (1 - sy) * y]; };
 function draw(dt) {
@@ -140,7 +125,7 @@ function draw(dt) {
   if (dt) { tx.fillStyle = `rgba(0,0,0,${Math.min(.05, dt * .9)})`; tx.fillRect(0, 0, 160, 100); }
   gl.activeTexture(gl.TEXTURE4); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, tc); clampTex();
   gl.uniform4fv(U.fa, fit(a, br + za * .09)); gl.uniform4fv(U.fb, fit(b, br + zb * .09));
-  const set = o => [wide ? o.side : 0, o.foot[j], wide ? 0 : o.low, o.glass ? 1 : 0]; gl.uniform4fv(U.sa, set(a)); gl.uniform4fv(U.sb, set(b));
+  const set = o => [wide ? o.side : 0, o.foot[j], wide ? 0 : o.low, o.sky ? 1 : 0]; gl.uniform4fv(U.sa, set(a)); gl.uniform4fv(U.sb, set(b));
   { const ew = W / H >= .9 ? 1.2 : 1.75, eh = ew * W / H * (784 / 1552); gl.uniform4f(U.eye, .5, wide ? .24 : .2, ew, eh); }
   gl.uniform2f(U.res, cv.width, cv.height); gl.uniform2f(U.lean, lx, ly); gl.uniform1f(U.t, time); gl.uniform1f(U.mixer, S(0, 1, m)); gl.uniform1f(U.drift, drift);
   gl.uniform1f(U.arrive, S(.1, 3.6, seen)); gl.uniform1f(U.full, wide ? 0 : M.full); gl.uniform1f(U.brow, brow); gl.uniform1f(U.za, za); gl.uniform1f(U.zb, zb);
