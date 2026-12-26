@@ -18,20 +18,21 @@ if (!document.documentElement.classList.contains('no-gl') && !matchMedia('(prefe
 const asking = () => location.hash === '#inquiries';
 const track = () => {
   if (asking()) {                                                          // the inquiries page: one still room, mist behind the form
-    const phone = innerWidth <= 760, r = ask.getBoundingClientRect();
-    M.s = phone ? 3 : 2; M.local = M.local.map(() => clamp(-r.top / innerHeight + .3));
-    M.full = clamp((innerHeight * .54 - ask.firstElementChild.getBoundingClientRect().top) / (innerHeight * .3)); M.pale = phone ? M.full > .6 : true;
+    const phone = innerWidth <= 760 || innerWidth / innerHeight <= .9, r = ask.getBoundingClientRect();
+    M.s = 2; M.local = M.local.map(() => clamp(-r.top / innerHeight + .3));
+    M.full = clamp((innerHeight * .54 - ask.firstElementChild.getBoundingClientRect().top) / (innerHeight * .3)); M.pale = !phone || ask.firstElementChild.getBoundingClientRect().top < 30; M.full *= .3;
     document.body.classList.toggle('pale', M.pale); M.kick?.(); return;
   }
   if (document.documentElement.classList.contains('no-gl')) return;
-  const h = innerHeight, wide = innerWidth > 760, box = rooms.map(r => r.getBoundingClientRect());
+  const h = innerHeight, wide = innerWidth > 760 && innerWidth / innerHeight > .9, box = rooms.map(r => r.getBoundingClientRect());
   const k = box.map((b, i) => i ? clamp((h * .82 - b.top) / (h * .62)) : 1);
   M.s = k.reduce((a, b) => a + b, -1);
   M.local = box.map(b => clamp((h - b.top) / (b.height + h)));
   words.forEach((w, i) => { const o = clamp((k[i] - .5) / .4) * (1 - clamp((k[i + 1] || 0) / .5));
     w.style.opacity = o; w.style.filter = o > .98 ? '' : `blur(${((1 - o) * 12).toFixed(1)}px)`; w.style.pointerEvents = o < .3 ? 'none' : ''; });
   M.full = clamp((h * .92 - words[2].getBoundingClientRect().top) / (h * .4)) * (1 - k[3]);     // phones: mist closes behind the song list
-  M.pale = wide ? M.s > .6 && M.s < 3.5 : M.full > .6;
+  const pane = words[2].getBoundingClientRect(); M.full *= .3;             // the glass carries the words now, so the mist can stay thin
+  M.pale = wide ? M.s > .6 && M.s < 3.5 : pane.top < 30 && pane.bottom > 40 && k[3] < .4;
   document.body.classList.toggle('pale', M.pale);
   M.kick?.();
 };

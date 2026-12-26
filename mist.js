@@ -11,7 +11,7 @@ if (!gl) return fail();
 const shots = [
   { f: 'gaze',    w: 1161, h: 941, at: [[.50, .10], [.56, .3]], move: 0,    side: 0,    foot: [.74, .9], low: 0 },
   { f: 'reach',   w: 1167, h: 953, at: [[.50, .42], [.70, .4]], move: .03,  side: -.72, foot: [0, .92],  low: 0 },
-  { f: 'profile', w: 1167, h: 939, at: [[.50, .10], [.52, .3]], move: -.27, side: 1,    foot: [0, 0],    low: 0 },
+  { f: 'profile', w: 1167, h: 939, at: [[.50, .10], [.52, .3]], move: -.20, side: .30,  foot: [0, 0],    low: 0 },
   { f: 'turned',  w: 1161, h: 936, at: [[.50, .10], [.63, .3]], move: -.25, side: 1,    foot: [0, 0],    low: 1 },
   { f: 'lowered', w: 1164, h: 945, sky: true, side: 0,        foot: [.80, .90], low: 0 },     // her own eyes, faint in the sky behind her
   { f: 'corner',  w: 1161, h: 950, at: [[.50, .02], [.60, .3]], move: .12,  side: -1,   foot: [0, .97],  low: 0 }];
@@ -37,7 +37,7 @@ vec4 skyroom(sampler2D I,sampler2D K,vec4 f,vec4 s,float z,vec2 w,float fr){
   vec3 c=sky(v+w*.6,fr); c=mix(c,vec3(.80,.84,.88),smoothstep(.45,.85,v.y)*(.45+.35*fr));   // mist gathers low, behind her
   vec2 q=(v+w*.25+lean*.014-(v-vec2(.5,.6))*.04*z)*f.xy+f.zw; float raw=texture2D(K,q).r, m=smoothstep(.55,.97,raw);
   vec3 her=pow(texture2D(I,q).rgb,vec3(.86))*vec3(1.02,1.01,1.05);
-  c=mix(c,her,m); c=mix(c,DARK,s.y*smoothstep(.50,.95,v.y));
+  c=mix(c,her,m); c=mix(c,DARK,s.y*smoothstep(.40,.86,v.y));
   return vec4(c,clamp(raw*(1.-raw)*3.,0.,1.)*.6*(1.-s.y*smoothstep(.6,1.,v.y)));
 }
 // s: side, foot, low, sky
@@ -53,7 +53,7 @@ vec4 room(sampler2D I,sampler2D K,vec4 f,vec4 s,float z,vec2 w,float back,float 
   c=mix(c,PALE,veil);
   c=mix(c,DARK,s.y*smoothstep(.42,1.,v.y));
   float around=0.; for(int i=0;i<8;i++){ float a=float(i)*.7854; around+=texture2D(K,q+vec2(cos(a),sin(a)*1.22)*.016).r; }
-  float low=s.z*.97*smoothstep(.30,.60,v.y+(fr-.5)*.16), edge=clamp(around*.125*(1.-m)*2.2+m*(1.-around*.125)*1.2,0.,1.);
+  float low=s.z*.97*smoothstep(.30,.52,v.y+(fr-.5)*.16), edge=clamp(around*.125*(1.-m)*2.2+m*(1.-around*.125)*1.2,0.,1.);
   return vec4(mix(c,PALE,low),edge*(1.-veil)*(1.-low)*(1.-s.y*smoothstep(.5,1.,v.y)));
 }
 void main(){
@@ -119,7 +119,7 @@ const fit = (o, z) => { if (o.sky) { const tallScreen = W / H < .9, sy = 1 / ((t
 function draw(dt) {
   time += dt; if (first) seen += dt; const k = still || !dt ? 1 : 1 - Math.exp(-dt * 5);
   s += (M.s - s) * k; drift += ((scrollY / innerHeight) * .5 - drift) * k; lx += ((M.x || 0) - lx) * k * .35; ly += ((M.y || 0) - ly) * k * .35; brow += (M.pale ? .5 : -.45) * k - brow * k;
-  const i = Math.min(4, Math.floor(s)), m = Math.min(1, s - i), a = shots[i], b = shots[i + 1], wide = W > 760, j = wide ? 0 : 1;
+  const i = Math.min(4, Math.floor(s)), m = Math.min(1, s - i), a = shots[i], b = shots[i + 1], wide = W > 760 && W / H > .9, j = wide ? 0 : 1;
   const za = M.local[i], zb = M.local[i + 1], br = 1.05 + .012 * Math.sin(time * .15);
   [a.img, b.img, a.msk, b.msk, tt, eyes].forEach((x, u) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, x); });
   if (dt) { tx.fillStyle = `rgba(0,0,0,${Math.min(.05, dt * .9)})`; tx.fillRect(0, 0, 160, 100); }

@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0a1210">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&family=Outfit:wght@300;400&display=swap">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <a class="skip" href="#music">Skip to music</a>
@@ -17,15 +17,15 @@
 <header><a class="home" href="#top">Katriz Trinidad</a><nav aria-label="Main"><a href="#music">Music</a><a href="#story">About</a><a href="#list">Mailing list</a><a href="#inquiries">Inquiries</a></nav></header>
 <main>
 <section id="top" class="room"><div class="words">
- <h1>Katriz <span>Trinidad</span></h1>
+ <h1><b>Katriz </b><span>Trinidad</span></h1>
  <p>Debut album, coming soon</p>
 </div></section>
 <section id="album" class="room left"><div class="pin"><div class="words">
- <h2>The debut album</h2>
- <p>Coming soon. The mailing list hears first.</p>
- <a class="go" href="#list">Join the list</a>
+ <h2><span>The debut </span><span>album</span></h2>
+ <div class="note"><p>Coming soon. The mailing list hears first.</p>
+ <a class="go" href="#list">Join the list</a></div>
 </div></div></section>
-<section id="music" class="room right"><div class="words">
+<section id="music" class="room right"><div class="words glass">
  <h2>Music</h2>
  <ul>
    <li><a href="https://open.spotify.com/track/0PaIFbQ6KB3wQdyDLzZ3ug"><h3>Bleached Brows</h3><span>2024</span></a></li>
@@ -38,21 +38,21 @@
  <a class="go" href="https://www.youtube.com/watch?v=JrTvhQwKVvc">Watch the Bleached Brows video</a>
 </div></section>
 <section id="story" class="room right"><div class="pin"><div class="words">
- <blockquote><p>“I now choose to surrender to the music more than ever.”</p></blockquote>
- <p>Katriz has been singing since she was five. She joined Team Pharrell on The&nbsp;Voice, then went on to perform at NFL, NBA and MLB games. Now the San Diego singer and songwriter is making her debut album.</p>
- <a class="go" href="https://centralcoastvoyager.com/interview/rising-stars-meet-katriz-trinidad-of-central-coast-california/">Read the interview</a>
+ <blockquote><p><span>“I now choose </span><span>to surrender </span><span>to the music </span><span>more than ever.”</span></p></blockquote>
+ <div class="note"><p>Katriz has been singing since she was five. She joined Team Pharrell on The&nbsp;Voice, then went on to perform at NFL, NBA and MLB games. Now the San Diego singer and songwriter is making her debut album.</p>
+ <a class="go" href="https://centralcoastvoyager.com/interview/rising-stars-meet-katriz-trinidad-of-central-coast-california/">Read the interview</a></div>
 </div></div></section>
 <section id="about" class="room"><div class="pin"><div class="words">
- <p class="big">At fifteen, she turned three chairs on The&nbsp;Voice. <br>She has not stopped singing&nbsp;since.</p>
+ <p class="big"><span>At fifteen, she turned three chairs on The&nbsp;Voice. </span><span>She has not stopped singing&nbsp;since.</span></p>
 </div></div></section>
 <section id="list" class="room left"><div class="words">
- <h2>Hear it first</h2>
+ <h2><span>Hear it </span><span>first</span></h2>
  <p>Be the first to know when it arrives.</p>
  <form id="join"><input id="email" type="email" required autocomplete="email" placeholder="Your email" aria-label="Your email"><button class="go">Join the list</button></form>
  <p id="said" role="status"></p>
 </div></section>
 </main>
-<section id="inquiries" class="right"><div class="words">
+<section id="inquiries" class="right"><div class="words glass">
  <h2>Inquiries</h2>
  <p>For bookings, press and collaborations.</p>
  <form id="inquire">
@@ -64,8 +64,8 @@
  <p id="sent" role="status"></p>
 </div></section>
 <footer><span>Katriz Trinidad</span><nav aria-label="Social"><a href="https://www.instagram.com/itskatriztrinidad">Instagram</a><a href="https://open.spotify.com/artist/1qu2xcQj03FbbWkwKhisTF">Spotify</a><a href="https://music.apple.com/us/artist/katriz-trinidad/1595624151">Apple Music</a><a href="https://www.youtube.com/@katriztrinidad">YouTube</a></nav></footer>
-<script src="mist.js?v=13"></script>
-<script src="main.js?v=13"></script>
+<script src="mist.js?v=14"></script>
+<script src="main.js?v=14"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
