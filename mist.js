@@ -3,7 +3,9 @@
 const cv = document.getElementById('mist'), gl = cv.getContext('webgl', { antialias: false });
 const M = window.MIST = { s: 0, full: 0, pale: 0, local: [0, 0, 0, 0, 0, 0] };
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const fail = () => document.documentElement.classList.add('no-gl');
+const arrived = () => document.documentElement.classList.add('in');       // she is here, so her name can surface
+const fail = () => { document.documentElement.classList.add('no-gl'); arrived(); };
+setTimeout(arrived, 5000);
 if (!gl) return fail();
 /* at: the part of the photo to keep in view, wide then phone
    move: slide her aside on wide screens. side: thick mist for the words, -left +right
@@ -33,13 +35,12 @@ vec3 sky(vec2 p,float fr){
   return mix(c,mix(c*(.42+k*.95),k,.35),s.x*s.y*.78);
 }
 const float hy=.575;
-vec3 view(vec2 p,float fr,float hand){                              // sky above the horizon, moving water below
-  if(p.y<hy) return sky(p,fr);
-  float d=(p.y-hy)/(1.-hy), far=1./(d+.045); vec2 g=vec2((p.x-.5)*res.x/res.y*far*2.6,far*3.2);
-  float r=n(g+vec2(t*.10,t*.42))*.6+n(g*2.3-vec2(t*.16,-t*.55))*.4-.5; r+=hand*.25*sin(length(v)*90.-t*5.);
-  vec2 k=vec2(p.x+r*(.012+.05*d),hy-(p.y-hy)*1.02+r*(.02+.14*d));
-  vec3 c=sky(k,fr)*mix(vec3(.93,.95,.96),vec3(.56,.70,.76),d); c+=vec3(1.,.96,.95)*smoothstep(.17,.36,r)*.30*(1.-d*.6);
-  return mix(vec3(.97,.90,.90),c,smoothstep(0.,.05,d)*.75+.25);
+vec3 view(vec2 p,float fr,float hand){                              // sky that melts into still water. no hard horizon
+  float d=max(0.,p.y-hy)/(1.-hy), far=1./(d+.30); vec2 g=vec2((p.x-.5)*res.x/res.y*far*1.3,far*3.);
+  float r=(n(g+vec2(t*.05,t*.16))-.5)*smoothstep(0.,.35,d); r+=hand*.10*sin(length(v)*60.-t*3.)*smoothstep(0.,.3,d);
+  vec3 c=p.y<hy?sky(p,fr):sky(vec2(p.x+r*.05,hy-(p.y-hy)*.95+r*.09),fr);
+  c*=mix(vec3(1.),vec3(.62,.74,.80),smoothstep(0.,.9,d));
+  float band=(p.y-hy)/.13; return mix(c,vec3(.93,.90,.92),exp(-band*band)*(.50+.25*fr));   // mist lying on the water
 }
 vec4 glassroom(sampler2D I,sampler2D K,vec4 f,vec4 s,float z,vec2 w,float fr,float hand){
   vec2 u=v+w*.6; vec3 c=view(vec2(u.x,v.y),fr,hand);
@@ -47,8 +48,10 @@ vec4 glassroom(sampler2D I,sampler2D K,vec4 f,vec4 s,float z,vec2 w,float fr,flo
   // her jacket is clear glass: the sea and sky show through it, bent. face and hair stay as photographed
   vec2 g2=vec2(0.); for(int i=0;i<8;i++){ float a=float(i)*.7854; vec2 k=vec2(cos(a),sin(a)); g2+=k*texture2D(K,q+k*vec2(1.,1.22)*.022).r; } g2*=.25;
   vec3 her=texture2D(I,q).rgb; float l=dot(her,vec3(.3,.6,.1)), solid=1.-smoothstep(.90,2.05,length((q-vec2(.582,.205))/vec2(.118,.160))+(n(q*vec2(26.,14.))-.5)*.35);   // everything above the collar is simply her
-  vec2 bent=u-g2*vec2(.10,.13)+(vec2(n(q*vec2(9.,7.)+3.),n(q*vec2(8.,9.)+11.))-.5)*.09; vec3 thru=view(bent,fr,hand);
-  vec3 glass=thru*vec3(.88,.93,.97)+pow(clamp(l-.010,0.,.5),.65)*vec3(.55,.59,.66); float rimg=clamp(length(g2)*1.5,0.,1.); glass+=vec3(.86,.93,1.)*pow(rimg,1.6)*.85*(.55+.45*dot(normalize(g2+1e-4),vec2(-.6,-.8)));
+  vec2 bent=u-g2*vec2(.05,.06); vec3 thru=view(bent,fr,hand);
+  float up=smoothstep(.95,.30,q.y);                                // more of the real jacket near her shoulders, clearer lower down
+  vec3 glass=mix(thru*vec3(.84,.90,.95),min(her,vec3(.26))+vec3(.05,.07,.09),.34+.30*up);
+  float rimg=clamp(length(g2)*1.3,0.,1.); glass+=smoothstep(.05,.30,l)*vec3(.17,.19,.22)*(1.-rimg); glass+=vec3(.84,.90,1.)*rimg*rimg*.26;
   her=pow(her,vec3(.80))*vec3(1.03,1.02,1.08); her=mix(thru,her,.95);
   c=mix(c,mix(glass,her,solid),m);
   c=mix(c,DARK,s.y*smoothstep(.55,1.,v.y));
@@ -111,7 +114,7 @@ const tex = (src, rgb, done) => { const x = gl.createTexture(), im = new Image()
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array(rgb));
   im.onload = () => { gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); clampTex(); done?.(); draw(0); };
   im.src = `img/${src}.jpg`; return x; };
-shots.forEach((o, i) => { o.img = tex(o.f, [190, 208, 202], i ? null : () => first = true); o.msk = tex(o.f + '-depth', [0, 0, 0]); });
+shots.forEach((o, i) => { o.img = tex(o.f, [190, 208, 202], i ? null : () => { first = true; arrived(); }); o.msk = tex(o.f + '-depth', [0, 0, 0]); });
 
 const eyes = tex('eyes', [190, 208, 202]);
 
